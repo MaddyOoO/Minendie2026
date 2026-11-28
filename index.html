@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghostie Studio • ESP32-S3 Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #ffeef5;
+      --bg-bottom: #fff9fc;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --soft-pink: #ff8fb1;
+      --deep-pink: #e56b93;
+      --mint: #7ad7c6;
+      --mint-dark: #4fb3a1;
+      --sky: #8ecae6;
+      --sky-dark: #5fa8cc;
+      --butter: #ffd166;
+      --coral: #ff7b89;
+      --text: #4a3540;
+      --muted: #8c6d7c;
+      --row-bg: #fff3f8;
+      --border: #f8d7e5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px 44px;
+      background:
+        radial-gradient(circle at 15% 12%, #ffdbe9 0%, transparent 36%),
+        radial-gradient(circle at 88% 18%, #e2f6f3 0%, transparent 38%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 2px solid var(--border);
+      border-radius: 28px;
+      padding: 26px 24px;
+      box-shadow: 0 14px 36px rgba(229, 107, 147, 0.14);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #ffe3ed;
+      color: var(--deep-pink);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    button, select {
+      font-family: inherit;
+      border: none;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .connect-btn {
+      width: 100%;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, var(--soft-pink), var(--deep-pink));
+      color: #fff;
+      font-size: 15px;
+      box-shadow: 0 6px 16px rgba(229, 107, 147, 0.28);
+    }
+
+    .status-pill {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: #fff5f9;
+      border: 1.5px dashed #f3bfd4;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      word-break: break-word;
+    }
+
+    #gallerySection {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .upload-box {
+      background: var(--row-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--muted);
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--deep-pink);
+      background: #ffe3ed;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      margin-right: 10px;
+      cursor: pointer;
+    }
+
+    .hint {
+      margin: 9px 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, var(--mint), var(--mint-dark));
+      color: #fff;
+      font-size: 14.5px;
+      box-shadow: 0 6px 14px rgba(79, 179, 161, 0.25);
+    }
+
+    .section-title {
+      margin: 22px 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .img-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .img-item {
+      background: var(--row-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .img-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--text);
+      word-break: break-all;
+      flex: 1 1 140px;
+    }
+
+    .img-name.active {
+      color: #2c8a78;
+      font-weight: 700;
+    }
+
+    .active-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #d8f5ef;
+      color: #247868;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .show-btn {
+      padding: 8px 12px;
+      font-size: 12.5px;
+      background: var(--sky);
+      color: #fff;
+    }
+
+    .ren-btn {
+      padding: 8px 11px;
+      font-size: 12.5px;
+      background: var(--butter);
+      color: #4a3540;
+    }
+
+    .del-btn {
+      padding: 8px 11px;
+      font-size: 12.5px;
+      background: var(--coral);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="badge">♡ PEPPER'S GHOST EDITION ♡</div>
+      <h2>Ghostie SD Switcher</h2>
+      <p class="subtitle">Plug in over USB and pick a sweet illusion for your panel</p>
+    </div>
+
+    <button id="connectBtn" class="connect-btn" onclick="connectSerial()">Connect ESP32-S3 via USB</button>
+    <div id="status" class="status-pill">Disconnected • Ready when you plug in your ESP32-S3</div>
+
+    <div id="gallerySection">
+      <div class="upload-box">
+        <input type="file" id="fileInput" accept="image/*,.jpg,.jpeg,.png,.bmp,.webp" onchange="onFileSelected()">
+        <p class="hint">Auto-resized to clean baseline JPG in your browser before sending over USB.</p>
+        <button id="uploadBtn" class="primary-btn" onclick="uploadImage()" disabled>Upload & Show</button>
+      </div>
+
+      <div class="section-title">
+        <span>SD Card Gallery</span>
+      </div>
+      <div id="imageList" class="img-list">
+        <p class="hint">Loading files...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rotLabels = ['0° Portrait', '90° Landscape', '180° Inv. Portrait', '270° Inv. Landscape'];
+    const CHUNK_SIZE = 768;
+
+    let port = null;
+    let writer = null;
+    let reader = null;
+    let writePipeClosed = null;
+    let readPipeClosed = null;
+    let rxBuffer = '';
+    let isUploading = false;
+
+    function setStatus(msg) {
+      document.getElementById('status').innerText = msg;
+    }
+
+    function onFileSelected() {
+      const fileInput = document.getElementById('fileInput');
+      const connected = Boolean(writer);
+      const hasFile = Boolean(fileInput.files && fileInput.files.length > 0);
+      document.getElementById('uploadBtn').disabled = !(connected && hasFile && !isUploading);
+      if (hasFile && !isUploading) setStatus('Ready to upload "' + fileInput.files[0].name + '"');
+    }
+
+    async function connectSerial() {
+      if (!('serial' in navigator)) {
+        setStatus('WebSerial requires Chrome or Edge on a desktop computer.');
+        return;
+      }
+
+      if (port) {
+        await disconnectSerial();
+        return;
+      }
+
+      try {
+        setStatus('Opening USB serial picker...');
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+
+        const textEncoder = new TextEncoderStream();
+        writePipeClosed = textEncoder.readable.pipeTo(port.writable).catch(() => {});
+        writer = textEncoder.writable.getWriter();
+
+        const textDecoder = new TextDecoderStream();
+        readPipeClosed = port.readable.pipeTo(textDecoder.writable).catch(() => {});
+        reader = textDecoder.readable.getReader();
+
+        document.getElementById('connectBtn').innerText = 'Disconnect USB';
+        document.getElementById('gallerySection').style.display = 'block';
+        onFileSelected();
+        setStatus('Connected! Fetching SD card files...');
+
+        readSerialLoop();
+        await sendJson({ cmd: 'list' });
+      } catch (err) {
+        await cleanupPortState();
+        setStatus('Connection cancelled or failed: ' + (err && err.message ? err.message : err));
+      }
+    }
+
+    async function cleanupPortState() {
+      isUploading = false;
+      try { if (reader) { await reader.cancel(); reader.releaseLock(); } } catch (_) {}
+      try { if (readPipeClosed) await readPipeClosed; } catch (_) {}
+      try { if (writer) { await writer.close(); writer.releaseLock(); } } catch (_) {}
+      try { if (writePipeClosed) await writePipeClosed; } catch (_) {}
+      try { if (port) await port.close(); } catch (_) {}
+      reader = null;
+      writer = null;
+      readPipeClosed = null;
+      writePipeClosed = null;
+      port = null;
+      rxBuffer = '';
+    }
+
+    async function disconnectSerial() {
+      await cleanupPortState();
+      document.getElementById('connectBtn').innerText = 'Connect ESP32-S3 via USB';
+      document.getElementById('gallerySection').style.display = 'none';
+      document.getElementById('uploadBtn').disabled = true;
+      setStatus('Disconnected • See you next time!');
+    }
+
+    async function sendJson(obj) {
+      if (!writer) throw new Error('Not connected to ESP32-S3');
+      await writer.write(JSON.stringify(obj) + '\n');
+    }
+
+    async function readSerialLoop() {
+      try {
+        while (reader) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (!value) continue;
+          rxBuffer += value;
+
+          let newlineIdx;
+          while ((newlineIdx = rxBuffer.indexOf('\n')) >= 0) {
+            const line = rxBuffer.slice(0, newlineIdx).trim();
+            rxBuffer = rxBuffer.slice(newlineIdx + 1);
+            if (!line) continue;
+
+            if (line.startsWith('STATUS:')) {
+              setStatus(line.slice(7));
+            } else if (line.startsWith('LIST:')) {
+              try {
+                const data = JSON.parse(line.slice(5));
+                renderFileList(data);
+              } catch (e) {
+                console.warn('Bad LIST JSON:', line, e);
+              }
+            } else {
+              console.log('[ESP32]', line);
+            }
+          }
+        }
+      } catch (err) {
+        if (port) {
+          await cleanupPortState();
+          document.getElementById('connectBtn').innerText = 'Connect ESP32-S3 via USB';
+          document.getElementById('gallerySection').style.display = 'none';
+          document.getElementById('uploadBtn').disabled = true;
+          setStatus('USB connection lost: ' + (err && err.message ? err.message : err));
+        }
+      }
+    }
+
+    function renderFileList(data) {
+      const listEl = document.getElementById('imageList');
+      const files = Array.isArray(data && data.files) ? data.files : [];
+      const active = (data && data.active) || '';
+
+      if (files.length === 0) {
+        listEl.innerHTML = '<p class="hint">No images on the SD card yet—upload one above!</p>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      files.forEach(item => {
+        const isActive = item.path === active;
+        const row = document.createElement('div');
+        row.className = 'img-item';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'img-name' + (isActive ? ' active' : '');
+        nameSpan.textContent = item.path;
+
+        if (isActive) {
+          const tag = document.createElement('span');
+          tag.className = 'active-tag';
+          tag.textContent = 'active';
+          nameSpan.appendChild(tag);
+        }
+
+        const controls = document.createElement('div');
+        controls.className = 'controls';
+
+        const sel = document.createElement('select');
+        const currentRot = Number.isInteger(item.rotation) ? item.rotation : 1;
+        rotLabels.forEach((lbl, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = lbl;
+          if (idx === currentRot) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = () => setOrientation(item.path, parseInt(sel.value, 10));
+
+        const showBtn = document.createElement('button');
+        showBtn.className = 'show-btn';
+        showBtn.textContent = 'Show';
+        showBtn.onclick = () => selectImage(item.path, parseInt(sel.value, 10));
+
+        const renBtn = document.createElement('button');
+        renBtn.className = 'ren-btn';
+        renBtn.textContent = 'Rename';
+        renBtn.onclick = () => renameImage(item.path);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-btn';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => deleteImage(item.path);
+
+        controls.appendChild(sel);
+        controls.appendChild(showBtn);
+        controls.appendChild(renBtn);
+        controls.appendChild(delBtn);
+        row.appendChild(nameSpan);
+        row.appendChild(controls);
+        listEl.appendChild(row);
+      });
+    }
+
+    function fileToBaselineJpegBlob(file, maxDim = 480, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Browser could not decode image'));
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (!w || !h) {
+              reject(new Error('Invalid dimensions'));
+              return;
+            }
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            c.toBlob(blob => {
+              if (!blob) reject(new Error('JPEG encoding failed'));
+              else resolve(blob);
+            }, 'image/jpeg', quality);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onerror = () => reject(new Error('Base64 encoding failed'));
+        r.onload = () => {
+          const parts = String(r.result || '').split(',');
+          resolve(parts[1] || '');
+        };
+        r.readAsDataURL(blob);
+      });
+    }
+
+    async function setOrientation(path, rot) {
+      setStatus('Rotating ' + path + '...');
+      try {
+        await sendJson({ cmd: 'rotate', file: path, rot });
+      } catch (e) {
+        setStatus('Could not update rotation.');
+      }
+    }
+
+    async function selectImage(path, rot) {
+      setStatus('Showing ' + path + ' on display...');
+      try {
+        await sendJson({ cmd: 'select', file: path, rot });
+      } catch (e) {
+        setStatus('Could not switch image.');
+      }
+    }
+
+    async function renameImage(oldPath) {
+      const currentName = oldPath.replace(/^\//, '');
+      const nextName = prompt('New filename (.jpg, .png, or .bmp):', currentName);
+      if (!nextName) return;
+      const clean = nextName.trim().replace(/^\/+/, '');
+      if (!clean) return;
+
+      setStatus('Renaming ' + oldPath + '...');
+      try {
+        await sendJson({ cmd: 'rename', from: oldPath, to: '/' + clean });
+      } catch (e) {
+        setStatus('Could not rename file.');
+      }
+    }
+
+    async function deleteImage(path) {
+      if (!confirm('Delete ' + path + ' from the SD card?')) return;
+      setStatus('Deleting ' + path + '...');
+      try {
+        await sendJson({ cmd: 'delete', file: path });
+      } catch (e) {
+        setStatus('Could not delete file.');
+      }
+    }
+
+    async function uploadImage() {
+      const fileInput = document.getElementById('fileInput');
+      if (!fileInput.files || fileInput.files.length === 0 || !writer || isUploading) return;
+
+      const file = fileInput.files[0];
+      isUploading = true;
+      document.getElementById('uploadBtn').disabled = true;
+      setStatus('Preparing cute baseline JPEG...');
+
+      try {
+        const outName = (file.name || 'upload.jpg').replace(/\.[^.]+$/, '') + '.jpg';
+        const payload = await fileToBaselineJpegBlob(file, 480, 0.85);
+        const b64 = await blobToBase64(payload);
+
+        setStatus('Starting USB transfer...');
+        await sendJson({ cmd: 'upload_start', name: outName });
+
+        const totalLen = b64.length;
+        for (let offset = 0, chunkNum = 0; offset < totalLen; offset += CHUNK_SIZE, chunkNum++) {
+          if (!writer) throw new Error('Disconnected during upload');
+          const chunk = b64.slice(offset, offset + CHUNK_SIZE);
+          await sendJson({ cmd: 'upload_chunk', data: chunk });
+
+          if (chunkNum % 4 === 3) {
+            await new Promise(resolve => setTimeout(resolve, 6));
+          }
+
+          const pct = Math.min(100, Math.round(((offset + chunk.length) / Math.max(1, totalLen)) * 100));
+          setStatus('Sending over USB... ' + pct + '%');
+        }
+
+        setStatus('Saving to SD card...');
+        await sendJson({ cmd: 'upload_end' });
+        fileInput.value = '';
+      } catch (e) {
+        setStatus('Upload failed: ' + (e && e.message ? e.message : e));
+      } finally {
+        isUploading = false;
+        onFileSelected();
+      }
+    }
+  </script>
+</body>
+</html>
