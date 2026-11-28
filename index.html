@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Minendie Storage</title>
+  <title>Michis Storage • Ghostie Display</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -142,6 +142,23 @@
       border: 1.5px solid var(--border);
       border-radius: 20px;
       padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .dimmer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--deep-pink);
+      cursor: pointer;
     }
 
     input[type="file"] {
@@ -276,7 +293,7 @@
 <body>
   <div class="card">
     <div class="header">
-      <div class="badge">♡ Minendies Storage ♡</div>
+      <div class="badge">♡ Michis Storage ♡</div>
       <h2>Ghostie Display</h2>
       <p class="subtitle">Hier kannst deine Bilder rüber senden</p>
     </div>
@@ -285,6 +302,14 @@
     <div id="status" class="status-pill">Noch nicht verbunden • Steck das Display an und klick oben</div>
 
     <div id="gallerySection">
+      <div class="upload-box">
+        <div class="dimmer-top">
+          <span>Helligkeit: <span id="brightVal">220</span>/255</span>
+          <button type="button" id="powerBtn" class="show-btn" onclick="toggleDisplayPower()">Display Off</button>
+        </div>
+        <input type="range" id="brightSlider" min="0" max="255" value="220" oninput="onBrightnessInput(this.value)">
+      </div>
+
       <div class="upload-box">
         <input type="file" id="fileInput" accept="image/*,.jpg,.jpeg,.png,.bmp,.webp" onchange="onFileSelected()">
         <p class="hint">Alles sollte zu jpg werden, nicht wundern.</p>
@@ -309,9 +334,57 @@
     let readPipeClosed = null;
     let rxBuffer = '';
     let isUploading = false;
+    let displayIsOn = true;
+    let lastNonZeroBrightness = 220;
 
     function setStatus(msg) {
       document.getElementById('status').innerText = msg;
+    }
+
+    function updatePowerButtonLabel() {
+      const btn = document.getElementById('powerBtn');
+      if (!btn) return;
+      btn.innerText = displayIsOn ? 'Display Off' : 'Display On';
+    }
+
+    async function onBrightnessInput(rawVal) {
+      const val = Math.max(0, Math.min(255, parseInt(rawVal, 10) || 0));
+      document.getElementById('brightVal').innerText = String(val);
+      displayIsOn = val > 0;
+      if (val > 0) lastNonZeroBrightness = val;
+      updatePowerButtonLabel();
+      try {
+        await sendJson({ cmd: 'brightness', value: val });
+      } catch (_) {}
+    }
+
+    async function toggleDisplayPower() {
+      const slider = document.getElementById('brightSlider');
+      if (displayIsOn) {
+        if (parseInt(slider.value, 10) > 0) {
+          lastNonZeroBrightness = parseInt(slider.value, 10);
+        }
+        displayIsOn = false;
+        slider.value = '0';
+        document.getElementById('brightVal').innerText = '0';
+        updatePowerButtonLabel();
+        try {
+          await sendJson({ cmd: 'power', on: false });
+        } catch (e) {
+          setStatus('Ausschalten hat nicht geklappt.');
+        }
+      } else {
+        const restore = lastNonZeroBrightness > 0 ? lastNonZeroBrightness : 220;
+        displayIsOn = true;
+        slider.value = String(restore);
+        document.getElementById('brightVal').innerText = String(restore);
+        updatePowerButtonLabel();
+        try {
+          await sendJson({ cmd: 'power', on: true, value: restore });
+        } catch (e) {
+          setStatus('Einschalten hat nicht geklappt.');
+        }
+      }
     }
 
     function onFileSelected() {
